@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO-ARCHIVE | 环境集成平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', "Microsoft YaHei", sans-serif; background: #fff; color: #1a1a1a; line-height: 1.6; }
+        
+        /* 导航 */
+        nav { position: fixed; top: 0; width: 100%; padding: 25px 8%; display: flex; justify-content: space-between; z-index: 100; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-bottom: 1px solid #f0f0f0; }
+        .nav-links a { text-decoration: none; color: #999; font-size: 0.75rem; letter-spacing: 2px; margin-left: 30px; }
+
+        .section { padding: 100px 8%; max-width: 1400px; margin: 0 auto; min-height: 80vh; }
+        .section-tag { font-size: 0.7rem; color: #ccc; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 50px; display: block; }
+        h2 { font-weight: 200; font-size: 2.5rem; margin-bottom: 40px; letter-spacing: 2px; }
+
+        /* 模块1：科普知识 (4个模块) */
+        .knowledge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+        .info-card { border: 1px solid #eee; padding: 40px 30px; transition: 0.4s; position: relative; overflow: hidden; }
+        .info-card:hover { border-color: #333; }
+        .info-card h3 { font-size: 1.1rem; font-weight: 400; margin-bottom: 15px; }
+        .info-card p { font-size: 0.85rem; color: #666; }
+        .card-num { position: absolute; right: 20px; bottom: 10px; font-size: 3rem; color: #f9f9f9; z-index: -1; font-weight: 600; }
+
+        /* 模块2：数据查询 */
+        .data-container { display: grid; grid-template-columns: 1fr 350px; gap: 40px; }
+        #main-chart { width: 100%; height: 500px; background: #f9f9f9; }
+        .search-panel { padding: 20px; border: 1px solid #eee; }
+        .search-panel select, .search-panel button { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; background: white; outline: none; }
+        .search-panel button { background: #1a1a1a; color: white; border: none; cursor: pointer; letter-spacing: 1px; }
+
+        /* 模块3：用户交互窗口 */
+        .tool-box { background: #1a1a1a; color: #fff; border-radius: 4px; padding: 60px; }
+        .input-group { margin-bottom: 30px; }
+        .input-group label { display: block; font-size: 0.7rem; color: #666; margin-bottom: 10px; }
+        .input-group input { width: 100%; background: none; border: none; border-bottom: 1px solid #333; color: #fff; padding: 10px 0; font-size: 1.2rem; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-bottom-color: #fff; }
+        
+        .report-modal { margin-top: 40px; padding: 30px; border: 1px solid #333; display: none; animation: fadeIn 0.8s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { padding: 60px 8%; text-align: center; font-size: 0.7rem; color: #ccc; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div style="letter-spacing: 3px; font-weight: 600;">ECO.INTEGRATION</div>
+        <div class="nav-links">
+            <a href=" ">KNOWLEDGE</a >
+            <a href="#query">QUERY</a >
+            <a href="#interact">INTERACT</a >
+        </div>
+    </nav>
+
+    <div id="knowledge" class="section">
+        <span class="section-tag">Phase 01 / Science & Solutions</span>
+        <h2>环境科普与治理</h2>
+        <div class="knowledge-grid">
+            <div class="info-card">
+                <span class="card-num">01</span>
+                <h3>水污染应急处理</h3>
+                <p>针对家门口小河发黑发臭等实际问题，提供生物修复与物理过滤相结合的初步解决建议...</p >
+            </div>
+            <div class="info-card">
+                <span class="card-num">02</span>
+                <h3>生活垃圾化学处置</h3>
+                <p>从环境工程专业角度，解析厨余垃圾厌氧发酵及重金属污染防治的实用小技巧...</p >
+            </div>
+            <div class="info-card">
+                <span class="card-num">03</span>
+                <h3>[待填充模块]</h3>
+                <p>点击此处编辑内容，可以加入如“室内甲醛监测”或“校园噪声地图说明”等...</p >
+            </div>
+            <div class="info-card">
+                <span class="card-num">04</span>
+                <h3>[待填充模块]</h3>
+                <p>可用于展示环境学院最新的科研科普成果或实用的环保法律小常识...</p >
+            </div>
+        </div>
+    </div>
+
+    <hr style="border: none; border-top: 1px solid #eee; width: 84%; margin: 0 auto;">
+
+    <div id="query" class="section">
+        <span class="section-tag">Phase 02 / Archive Query</span>
+        <h2>学院环境档案查询</h2>
+        <div class="data-container">
+            <div id="main-chart"></div>
+            <div class="search-panel">
+                <p style="font-size: 0.8rem; color: #999; margin-bottom: 20px;">选择地点查看实时档案数据</p >
+                <select id="location-select">
+                    <option value="lake">北校区人工湖</option>
+                    <option value="lab">实验楼 C 座</option>
+                    <option value="gate">校区南大门</option>
+                </select>
+                <button onclick="updateChart()">查询实时指标</button>
+                <div id="info-panel" style="margin-top: 20px; font-size: 0.85rem; color: #666;">
+                    点击“查询”获取该监测点的水、气、声详细数据分布。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="interact" class="section" style="background: #fafafa; max-width: 100%; padding: 120px 8%;">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <span class="section-tag">Phase 03 / Smart Analysis</span>
+            <h2 style="margin-bottom: 60px;">智能分析交互接口</h2>
+            <div class="tool-box">
+                <p style="color: #666; margin-bottom: 40px; font-size: 0.9rem;">输入您所在位置的监测数据，系统将基于学院模型生成智能报告。</p >
+                
+                <div class="input-group">
+                    <label>水质 pH 值 (WATER QUALITY)</label>
+                    <input type="number" id="ph" placeholder="7.0">
+                </div>
+                <div class="input-group">
+                    <label>大气 PM2.5 浓度 (AIR QUALITY)</label>
+                    <input type="number" id="pm25" placeholder="25">
+                </div>
+                <div class="input-group">
+                    <label>环境噪声分贝值 (NOISE LEVEL)</label>
+                    <input type="number" id="noise" placeholder="50">
+                </div>
+
+                <button onclick="generateAnalysis()" style="background:#fff; color:#000; border:none; padding:18px 50px; cursor:pointer; font-weight:600; letter-spacing:2px;">RUN SMART ANALYSIS</button>
+
+                <div id="reportBox" class="report-modal">
+                    <div style="font-size: 4rem; font-weight: 100;" id="score-val">0</div>
+                    <h3 id="status-title" style="font-weight: 300; margin: 10px 0;"></h3>
+                    <p id="advice-content" style="color: #999; font-size: 0.9rem; max-width: 600px;"></p >
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 ENVIRONMENTAL DATA INTEGRATION PROJECT. ACADEMY OF ENV-SCIENCE.
+    </footer>
+
+    <script>
+        // --- 模块 2：图表逻辑 ---
+        var chartDom = document.getElementById('main-chart');
+        var myChart = echarts.init(chartDom);
+        
+        function updateChart() {
+            const location = document.getElementById('location-select').value;
+            let data = [];
+            let name = "";
+            
+            if(location === 'lake') { data = [7.2, 15, 42]; name="人工湖"; }
+            else if(location === 'lab') { data = [6.8, 35, 55]; name="实验楼"; }
+            else { data = [7.0, 50, 68]; name="南大门"; }
+
+            var option = {
+                title: { text: name + ' 指标分布', left: 'center', textStyle: {fontWeight: 200} },
+                tooltip: {},
+                xAxis: { data: ['pH值(x10)', 'PM2.5', '噪声(dB)'] },
+                yAxis: {},
+                series: [{
+                    name: '数值',
+                    type: 'bar',
+                    data: data,
+                    itemStyle: { color: '#1a1a1a' }
+                }]
+            };
+            myChart.setOption(option);
+            document.getElementById('info-panel').innerText = "当前显示：" + name + " 档案数据。点击柱状图查看具体数值。";
+        }
+        // 初始化图表
+        updateChart();
+
+        // --- 模块 3：算法逻辑 ---
+        function generateAnalysis() {
+            const ph = document.getElementById('ph').value;
+            const pm = document.getElementById('pm25').value;
+            const ns = document.getElementById('noise').value;
+
+            if(!ph || !pm || !ns) return alert("请填写完整监测数据以生成报告");
+
+            let score = 100;
+            let advice = "";
+
+            if(ph < 6 || ph > 9) { score -= 25; advice += "水质偏离基准，建议排查周边排污口。"; }
+            if(pm > 75) { score -= 35; advice += "空气颗粒物超标，建议加强区域降尘。"; }
+            if(ns > 65) { score -= 20; advice += "噪声污染明显，建议增设隔音绿化带。"; }
+            if(advice === "") advice = "各项指标优异，维持当前环境管控方案即可。";
+
+            document.getElementById('reportBox').style.display = 'block';
+            document.getElementById('score-val').innerText = score;
+            document.getElementById('status-title').innerText = score >= 80 ? "环境评定：优良" : "环境评定：异常";
+            document.getElementById('advice-content').innerText = "【专家建议】" + advice;
+            
+            // 自动平滑滚动
+            document.getElementById('reportBox').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
